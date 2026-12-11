@@ -1,4 +1,4 @@
-# CAPAS 1-2 · Distribución en bloques, versión 0.1 (11/12/2026)
+# CAPAS 1-2 · Distribución en bloques (v0.1 del 11/12/2026; sin cambios en v0.2)
 # Formato de "caja": [x0, y0, z0, largo_x, ancho_y, alto_z] en mm, con el origen de furgo.yaml.
 # tipo:   solido  -> pieza maciza (se comprueba que no choque con nada)
 #         hueco   -> mueble que contiene cosas (cajón, armario, garaje bajo la cama)
@@ -7,7 +7,7 @@
 #         propuesta -> colocación inicial mía, para discutir
 # masa en kg (estimada salvo que se indique). dentro_de: el mueble que la contiene.
 
-version: "0.1"
+version: "0.2"
 
 piezas:
   # ---------- Cama-salón (vuestro diseño) ----------

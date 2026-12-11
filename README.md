@@ -15,6 +15,9 @@ Todo sale de dos ficheros de configuración. Cambias una medida, ejecutas `build
 | `camper/modelo.py` | — | Lee la configuración y arma la escena de cada estado |
 | `camper/analisis.py` | — | Choques, piezas que no caben, pesos por eje, margen de carga útil, litros libres, medidas clave |
 | `camper/planos.py` | — | Planta, alzado y sección a escala (PNG) |
+| `config/instalaciones.yaml` | 3 y 5 · Instalaciones | Puntos de luz, enchufes, grifos y ducha; corredores por donde van cables y tubos; circuitos con su potencia; tuberías |
+| `camper/instalaciones.py` | — | Recorridos por el camino más corto, longitudes, secciones de cable, fusibles y balance energético |
+| `camper/planos_inst.py` | — | Plano solo eléctrico, plano solo de fontanería, esquema unifilar y esquema hidráulico |
 | `camper/visor.py` + `visor_plantilla.html` | — | Visor 3D en un solo HTML, sin librerías externas |
 
 ## Uso
@@ -24,7 +27,13 @@ pip install pyyaml matplotlib
 python build.py
 ```
 
-Salida en `out/`: `planos_salon.png`, `planos_cama.png`, `informe.md`, `analisis.json` y `visor.html` (se abre con doble clic).
+Salida en `out/`: `planos_salon.png`, `planos_cama.png`, `plano_electricidad.png`, `esquema_unifilar.png`, `plano_fontaneria.png`, `esquema_fontaneria.png`, `informe.md`, `analisis.json`, `instalaciones.json` y `visor.html` (se abre con doble clic).
+
+## Instalaciones
+
+- Para mover un enchufe, una luz o la ducha, cambia su `en: [x, y, z]` en `config/instalaciones.yaml`.
+- Los cables y tubos siguen los `corredores` (paredes, techo, zócalos). Si añades un corredor, los recorridos se recalculan solos por el camino más corto.
+- La sección de cada cable sale de la caída de tensión (ida y vuelta, cobre) y de una tabla orientativa de intensidad admisible; el fusible es 1,25 veces la corriente. Son cifras para comparar distribuciones: contrástalas con los manuales de cada equipo.
 
 ## Sistema de coordenadas
 
@@ -43,9 +52,7 @@ Añade una línea en `config/distribucion.yaml`:
 
 ## Próximas capas
 
-- Capa 3: corredores de cable y tubo (polilíneas por paredes, suelo y techo) y su longitud.
-- Capa 5: esquema unifilar y cálculo de secciones de cable a partir de las cargas.
-- Simulación del balance energético con datos solares de PVGIS.
+- Simulación del balance energético mes a mes con datos solares de PVGIS.
 - Exportación a glTF/STEP para render en Blender o planos en FreeCAD.
 
 ## Web de simulaciones (GitHub Pages)

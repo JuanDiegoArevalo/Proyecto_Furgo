@@ -51,7 +51,7 @@ def _ordenadas(piezas):
     return sorted(piezas, key=lambda p: (ORDEN.index(p.tipo) if p.tipo in ORDEN else 9, p.lim[2][1]))
 
 
-def dibujar(furgo, piezas: list[Pieza], analisis: dict, estado: str, ruta: str):
+def dibujar(furgo, piezas: list[Pieza], analisis: dict, estado: str, ruta: str, version: str = ""):
     caja = furgo["caja"]
     L, W, H = caja["largo"], caja["ancho_suelo"], caja["alto"]
     xt = furgo["ejes"]["trasero_x"]
@@ -118,7 +118,7 @@ def dibujar(furgo, piezas: list[Pieza], analisis: dict, estado: str, ruta: str):
         ax.set_axisbelow(True)
 
     pe = analisis["pesos"]
-    fig.suptitle(f"Crafter camper · distribución v0.1 · {ESTADOS[estado]}", x=0.06, ha="left", fontsize=13,
+    fig.suptitle(f"Crafter camper · distribución v{version} · {ESTADOS[estado]}", x=0.06, ha="left", fontsize=13,
                  fontweight="bold")
     fig.text(0.06, 0.935,
              f"Medidas en mm · conversión ≈ {pe['masa_conversion']} kg (+{pe['carga_eje_delantero']} kg eje delantero, "

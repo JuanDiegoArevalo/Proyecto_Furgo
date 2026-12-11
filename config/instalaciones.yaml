@@ -1,0 +1,144 @@
+# CAPAS 3 y 5 · Instalaciones eléctrica y de fontanería, versión 0.2 (propuesta para evaluar)
+# Coordenadas en mm con el mismo origen que furgo.yaml.
+# Los equipos de distribucion.yaml (bateria, inversor, cuadro, nevera...) se citan por su id.
+# Los recorridos siguen "corredores": tramos por las cavidades de las paredes, el techo o el zócalo
+# de los muebles. Cada punto se engancha al corredor más cercano y el programa busca el camino más corto.
+
+electricidad:
+  caida_maxima: {dc12: 0.03, ac230: 0.03, principal: 0.02, solar: 0.02}   # fracción de la tensión
+  tension: {dc12: 12.0, ac230: 230.0, solar: 74.0}
+
+  # Puntos nuevos (además de los equipos de distribucion.yaml)
+  puntos:
+    - {id: bateria_arranque, nombre: Batería de arranque (cabina), en: [-450, 350, 150], nota: Posición estimada; comprobar dónde está en la Crafter}
+    - {id: toma_exterior, nombre: Toma 230 V exterior (CEE 16 A), en: [2950, 1760, 380]}
+    - {id: pasacables_techo, nombre: Pasacables de las placas, en: [2700, 880, 1950]}
+    - {id: panel_control, nombre: Panel de control (general y monitor), en: [1330, 1730, 1150]}
+    - {id: luz_1, nombre: Foco techo cocina, en: [450, 880, 1940]}
+    - {id: luz_2, nombre: Foco techo pasillo, en: [1250, 880, 1940]}
+    - {id: luz_3, nombre: Foco techo salón, en: [2050, 880, 1940]}
+    - {id: luz_4, nombre: Foco techo cama, en: [2800, 880, 1940]}
+    - {id: led_sofa_izq, nombre: Tira LED bajo sofá izq., en: [1835, 530, 60]}
+    - {id: led_sofa_der, nombre: Tira LED bajo sofá der., en: [1835, 1230, 60]}
+    - {id: usb_cocina, nombre: USB + 12 V cocina, en: [400, 30, 1000]}
+    - {id: enchufe_cocina, nombre: Enchufe 230 V cocina, en: [900, 30, 1000]}
+    - {id: enchufe_horno, nombre: Enchufe del horno (mampara), en: [10, 905, 950]}
+    - {id: usb_cama_izq, nombre: USB cama (conductor), en: [2950, 30, 1080]}
+    - {id: usb_cama_der, nombre: USB cama (copiloto), en: [2950, 1730, 1080]}
+    - {id: enchufe_salon, nombre: Enchufe 230 V salón, en: [1580, 1730, 950]}
+    - {id: enchufe_cama, nombre: Enchufe 230 V cama, en: [3000, 1730, 1150]}
+
+  corredores:
+    - {nombre: Zócalo pared conductor, puntos: [[-300, 15, 120], [0, 15, 120], [2170, 15, 120], [3090, 15, 120]]}
+    - {nombre: Base de la mampara, puntos: [[0, 15, 120], [0, 1180, 120]]}
+    - {nombre: Zócalo pared copiloto, puntos: [[1320, 1745, 120], [2170, 1745, 120], [3090, 1745, 120]]}
+    - {nombre: Cruce bajo el frente de la cama, puntos: [[2170, 15, 120], [2170, 1745, 120]]}
+    - {nombre: Pilar trasero copiloto, puntos: [[3090, 1745, 120], [3090, 1745, 1800]]}
+    - {nombre: Cabecera trasera, puntos: [[3090, 1745, 1800], [3090, 880, 1930]]}
+    - {nombre: Línea central del techo, puntos: [[3090, 880, 1930], [100, 880, 1930]]}
+
+  # Cables principales: [desde, hasta], corriente de diseño en A
+  principales:
+    - {id: P1, nombre: Batería → cuadro, tipo: principal, de: bateria, a: cuadro, corriente: 100,
+       nota: Lleva la carga del DC-DC y del MPPT y alimenta la caja de fusibles}
+    - {id: P2, nombre: Batería → inversor-cargador, tipo: principal, de: bateria, a: inversor, corriente: 272,
+       nota: 3000 W / 0,92 / 12 V. Contrastar con el manual del inversor}
+    - {id: P3, nombre: Batería arranque → DC-DC, tipo: principal, de: bateria_arranque, a: cuadro, corriente: 50}
+    - {id: P4, nombre: Placas → MPPT, tipo: solar, de: placa_solar_2, a: cuadro, corriente: 11, via: [pasacables_techo]}
+    - {id: P5, nombre: Toma exterior → inversor, tipo: ac230, de: toma_exterior, a: inversor, corriente: 16}
+
+  # Circuitos finales: se recorren en cadena (origen → destinos en orden)
+  circuitos:
+    - {id: C1, nombre: Luces de techo, tipo: dc12, origen: cuadro, destinos: [luz_4, luz_3, luz_2, luz_1], potencia: 12, horas: 4}
+    - {id: C2, nombre: LED indirectas sofás, tipo: dc12, origen: cuadro, destinos: [led_sofa_der, led_sofa_izq], potencia: 12, horas: 3}
+    - {id: C3, nombre: Nevera de compresor, tipo: dc12, origen: cuadro, destinos: [nevera], potencia: 60, wh_dia: 350}
+    - {id: C4, nombre: Bomba de agua, tipo: dc12, origen: cuadro, destinos: [bomba_agua], potencia: 60, horas: 0.3}
+    - {id: C5, nombre: Calefacción diésel, tipo: dc12, origen: cuadro, destinos: [calefaccion], potencia: 100, wh_dia: 200,
+       nota: 100 W solo en el arranque; 200 Wh por noche de invierno}
+    - {id: C6, nombre: USB y 12 V cocina, tipo: dc12, origen: cuadro, destinos: [usb_cocina], potencia: 40, horas: 2}
+    - {id: C7, nombre: USB cama, tipo: dc12, origen: cuadro, destinos: [usb_cama_der, usb_cama_izq], potencia: 40, horas: 2}
+    - {id: C8, nombre: Panel de control y monitor, tipo: dc12, origen: cuadro, destinos: [panel_control], potencia: 2, horas: 24}
+    - {id: A1, nombre: Horno multifunción, tipo: ac230, origen: inversor, destinos: [enchufe_horno], potencia: 1800, wh_dia: 600}
+    - {id: A2, nombre: Enchufe cocina, tipo: ac230, origen: inversor, destinos: [enchufe_cocina], potencia: 1000, wh_dia: 100}
+    - {id: A3, nombre: Enchufes salón y cama, tipo: ac230, origen: inversor, destinos: [enchufe_salon, enchufe_cama], potencia: 300, wh_dia: 150}
+
+  generacion:
+    placas_w: 800
+    horas_sol_pico: {verano: 6.5, invierno: 2.5}   # aproximado para el sureste de España; sustituir por PVGIS
+    rendimiento_solar: 0.75
+    alternador_a: 50
+    horas_conduccion_dia: 1
+    bateria_ah: 300
+    profundidad_descarga: 0.9
+    inversor_espera_wh: 100        # si se apaga cuando no se usa
+
+  # Posiciones del esquema unifilar: [columna, fila]. Enlaces: [desde, hasta, cable o texto, tipo]
+  esquema:
+    placas: {nombre: "Placas solares\n2 × 400 W en serie", pos: [0, 0]}
+    bateria_arranque: {nombre: "Alternador y\nbatería de arranque", pos: [0, 1.6]}
+    toma_exterior: {nombre: "Toma 230 V\nexterior", pos: [0, 4]}
+    mppt: {nombre: "Regulador MPPT", pos: [1, 0]}
+    dcdc: {nombre: "Cargador DC-DC 50 A", pos: [1, 1.6]}
+    inversor: {nombre: "Inversor-cargador\n3000 W", pos: [1, 4]}
+    barra: {nombre: "Barra de distribución\n(en el cuadro)", pos: [2, 0.8]}
+    bateria: {nombre: "Batería LiFePO4\n12 V 300 Ah\nfusible + desconectador + shunt", pos: [2, 2.6]}
+    fusibles_12v: {nombre: "Caja de fusibles 12 V", pos: [3, 0.8]}
+    cuadro_230v: {nombre: "Diferencial +\nmagnetotérmicos 230 V", pos: [3, 4]}
+  enlaces_esquema:
+    - [placas, mppt, P4, solar]
+    - [bateria_arranque, dcdc, P3, principal]
+    - [mppt, barra, "", principal]
+    - [dcdc, barra, "", principal]
+    - [barra, bateria, P1, principal]
+    - [barra, fusibles_12v, "", principal]
+    - [bateria, inversor, P2, principal]
+    - [toma_exterior, inversor, P5, ac230]
+    - [inversor, cuadro_230v, "salida 230 V", ac230]
+
+fontaneria:
+  puntos:
+    - {id: boca_llenado, nombre: Boca de llenado (exterior), en: [2900, 0, 300]}
+    - {id: venteo, nombre: Venteo del depósito, en: [2980, 0, 450]}
+    - {id: vaciado_limpia, nombre: Vaciado agua limpia, en: [2455, 730, -40]}
+    - {id: filtro, nombre: Filtro, en: [2230, 1050, 80]}
+    - {id: vaso_expansion, nombre: Vaso de expansión, en: [2380, 1050, 80]}
+    - {id: grifo_cocina, nombre: Grifo del fregadero, en: [300, 160, 950]}
+    - {id: conexion_ducha, nombre: Racor rápido ducha (puerta trasera), en: [3060, 1500, 400]}
+    - {id: termo, nombre: Termo 10 l (previsto), en: [275, 905, 200]}
+    - {id: vaciado_grises, nombre: Vaciado aguas grises, en: [300, 230, -40]}
+
+  corredores:
+    - {nombre: Zócalo pared conductor, puntos: [[30, 60, 80], [2170, 60, 80], [3050, 60, 80]]}
+    - {nombre: Base de la mampara, puntos: [[30, 60, 80], [30, 1150, 80]]}
+    - {nombre: Cruce bajo el frente de la cama, puntos: [[2170, 60, 80], [2170, 1700, 80]]}
+    - {nombre: Fondo de la cama, puntos: [[3050, 60, 80], [3050, 1700, 80]]}
+
+  # tipo: fria | caliente | gris | llenado | venteo ; directo: true = tramo corto sin corredor
+  tuberias:
+    - {id: T1, nombre: Llenado, tipo: llenado, de: boca_llenado, a: deposito_limpia, diametro: 38, directo: true}
+    - {id: T2, nombre: Venteo, tipo: venteo, de: venteo, a: deposito_limpia, diametro: 16, directo: true}
+    - {id: T3, nombre: Vaciado agua limpia, tipo: llenado, de: deposito_limpia, a: vaciado_limpia, diametro: 16, directo: true}
+    - {id: T4, nombre: Depósito → filtro, tipo: fria, de: deposito_limpia, a: filtro, diametro: 12}
+    - {id: T5, nombre: Filtro → bomba, tipo: fria, de: filtro, a: bomba_agua, diametro: 12, directo: true}
+    - {id: T6, nombre: Bomba → vaso de expansión, tipo: fria, de: bomba_agua, a: vaso_expansion, diametro: 12, directo: true}
+    - {id: T7, nombre: Fría → grifo del fregadero, tipo: fria, de: vaso_expansion, a: grifo_cocina, diametro: 12}
+    - {id: T8, nombre: Fría → ducha trasera, tipo: fria, de: vaso_expansion, a: conexion_ducha, diametro: 12}
+    - {id: T9, nombre: Fría → termo (previsto), tipo: fria, de: vaso_expansion, a: termo, diametro: 12, previsto: true}
+    - {id: T10, nombre: Caliente → grifo (previsto), tipo: caliente, de: termo, a: grifo_cocina, diametro: 12, previsto: true}
+    - {id: T11, nombre: Caliente → ducha (previsto), tipo: caliente, de: termo, a: conexion_ducha, diametro: 12, previsto: true}
+    - {id: T12, nombre: Desagüe del fregadero, tipo: gris, de: fregadero, a: aguas_grises, diametro: 32, directo: true}
+    - {id: T13, nombre: Vaciado de grises, tipo: gris, de: aguas_grises, a: vaciado_grises, diametro: 32, directo: true}
+
+  esquema:
+    boca_llenado: {nombre: "Boca de llenado", pos: [0, 0]}
+    deposito_limpia: {nombre: "Depósito 80 l", pos: [1, 0]}
+    vaciado_limpia: {nombre: "Vaciado", pos: [1, 1.3]}
+    filtro: {nombre: "Filtro", pos: [2, 0]}
+    bomba_agua: {nombre: "Bomba 12 V", pos: [3, 0]}
+    vaso_expansion: {nombre: "Vaso de\nexpansión", pos: [4, 0]}
+    grifo_cocina: {nombre: "Grifo fregadero", pos: [6, -0.9]}
+    conexion_ducha: {nombre: "Ducha puerta\ntrasera", pos: [6, 1.1]}
+    termo: {nombre: "Termo 10 l\n(previsto)", pos: [4.6, 2.1]}
+    fregadero: {nombre: "Fregadero", pos: [7.3, -0.9]}
+    aguas_grises: {nombre: "Aguas grises\n~25 l", pos: [7.3, 0.6]}
+    vaciado_grises: {nombre: "Vaciado", pos: [7.3, 1.9]}

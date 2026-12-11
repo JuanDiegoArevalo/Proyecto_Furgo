@@ -7,7 +7,8 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
-ARCHIVOS = ["visor.html", "planos_salon.png", "planos_cama.png", "informe.md", "analisis.json"]
+ARCHIVOS = ["visor.html", "planos_salon.png", "planos_cama.png", "plano_electricidad.png", "esquema_unifilar.png",
+            "plano_fontaneria.png", "esquema_fontaneria.png", "informe.md", "analisis.json"]
 
 
 def _copiar(out: Path, destino: Path, info: dict):
@@ -54,6 +55,10 @@ def construir(raiz: Path, out: Path, version: str, analisis: dict, archivar: boo
     filas = "".join(_fila(i, e) for i, e in versiones) or \
         "<tr><td colspan='7'>Aún no hay versiones archivadas. Usa <code>python build.py --archivar</code>.</td></tr>"
 
+    figuras = [("plano_electricidad.png", "Plano eléctrico"), ("esquema_unifilar.png", "Esquema unifilar"),
+               ("plano_fontaneria.png", "Plano de fontanería"), ("esquema_fontaneria.png", "Esquema de fontanería")]
+    extra = "".join(f'<a class="card" href="actual/{a}"><img src="actual/{a}" alt="{t}"><p>{t}</p></a>'
+                    for a, t in figuras if (out / a).exists())
     html = f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crafter camper · simulaciones</title>
@@ -70,6 +75,8 @@ a{{color:var(--acc)}}
 .hero{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}}
 .card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}}
 .card img{{width:100%;border-radius:8px;background:#fff}}
+.dos{{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}}
+.card p{{margin:8px 0 0;color:var(--ink)}}
 .btn{{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--acc);color:#0b1433;font-weight:600;text-decoration:none}}
 .figs{{display:flex;flex-wrap:wrap;gap:24px;margin:16px 0}}
 .figs b{{display:block;font:800 28px/1 "Red Hat Display",sans-serif}}
@@ -81,7 +88,7 @@ th{{color:var(--quiet);font-weight:500}}
 td.n{{text-align:right;white-space:nowrap}}
 </style></head><body><main>
 <h1>Crafter camper · simulaciones</h1>
-<p>Cada vez que se actualiza la configuración del modelo, esta página se regenera con la maqueta 3D, los planos a escala y el cálculo de pesos.</p>
+<p>Cada vez que se actualiza la configuración del modelo, esta página se regenera con la maqueta 3D, los planos a escala, los planos de electricidad y fontanería y el cálculo de pesos.</p>
 <div class="hero">
   <div class="card">
     <h2 style="margin-top:0">Versión actual · v{escape(version)}</h2>
@@ -96,6 +103,8 @@ td.n{{text-align:right;white-space:nowrap}}
   <a class="card" href="actual/planos_salon.png"><img src="actual/planos_salon.png" alt="Planos a escala en modo salón"></a>
   <a class="card" href="actual/planos_cama.png"><img src="actual/planos_cama.png" alt="Planos a escala en modo cama"></a>
 </div>
+<h2>Instalaciones</h2>
+<div class="hero dos">{extra}</div>
 <h2>Historial de versiones</h2>
 <div class="scroll"><table><thead><tr><th>Versión</th><th>Fecha</th><th>Masa</th><th>Margen</th><th>Eje trasero</th><th>Avisos</th><th>Cambio</th></tr></thead>
 <tbody>{filas}</tbody></table></div>

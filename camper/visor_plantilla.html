@@ -61,6 +61,7 @@ canvas:active{cursor:grabbing}
       </div>
       <div class="bar" id="estados"></div>
       <div class="bar" id="vistas"></div>
+      <div class="bar" id="filtros"></div>
     </div>
     <aside class="side">
       <div class="box">
@@ -245,11 +246,31 @@ function dibujar() {
     }
   }
 
+  for (const r of D.rutas) {
+    if (!visibles.has(r.capa)) continue;
+    if (r.punto) {
+      const q = proyectar(C, r.punto);
+      if (q) items.push({z: q[2] - 5, kind: 'dot', p: q, color: r.color, id: 'r:' + r.id});
+      continue;
+    }
+    for (let i = 0; i + 1 < r.puntos.length; i++) {
+      const a = proyectar(C, r.puntos[i]), b = proyectar(C, r.puntos[i + 1]);
+      if (a && b) items.push({z: (a[2] + b[2]) / 2 - 5, kind: 'line', a, b, w: sel === 'r:' + r.id ? 4.5 : 2.6, color: sel === 'r:' + r.id ? '#f7e463' : r.color, dash: r.previsto ? [6, 4] : null, rid: 'r:' + r.id});
+    }
+  }
+
   items.sort((a, b) => b.z - a.z);
   caras = [];
   for (const it of items) {
     ctx.setLineDash(it.dash || []);
+    if (it.kind === 'dot') {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = it.color; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(it.p[0], it.p[1], 5, 0, 7); ctx.fill(); ctx.stroke();
+      caras.push({pts: [[it.p[0] - 7, it.p[1] - 7], [it.p[0] + 7, it.p[1] - 7], [it.p[0] + 7, it.p[1] + 7], [it.p[0] - 7, it.p[1] + 7]], id: it.id});
+      continue;
+    }
     if (it.kind === 'line') {
+      if (it.rid) caras.push({seg: [it.a, it.b], id: it.rid});
       ctx.strokeStyle = it.color; ctx.lineWidth = it.w;
       ctx.beginPath(); ctx.moveTo(it.a[0], it.a[1]); ctx.lineTo(it.b[0], it.b[1]); ctx.stroke();
       if (it.label) { ctx.setLineDash([]); ctx.fillStyle = 'rgba(232,69,44,.95)'; ctx.font = '600 12px "Red Hat Text",sans-serif'; ctx.fillText(it.label, it.b[0] + 6, it.b[1] + 4); }
@@ -300,12 +321,25 @@ function enPoligono(x, y, pts) {
   return dentro;
 }
 
+function cerca(x, y, [a, b]) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2));
+  return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) < 6;
+}
+
 function elegir(x, y) {
   const piezas = D.estados[estado].piezas;
   let hit = null, hitHueco = null;
   for (let i = caras.length - 1; i >= 0; i--) {
     const c = caras[i];
-    if (!enPoligono(x, y, c.pts)) continue;
+    if (c.seg ? !cerca(x, y, c.seg) : !enPoligono(x, y, c.pts)) continue;
+    if (String(c.id).startsWith('r:')) {
+      const r = D.rutas.find(q => 'r:' + q.id === c.id);
+      sel = c.id;
+      $('info').innerHTML = `<strong>${esc(r.id)} · ${esc(r.nombre)}</strong>${esc(NOMBRE_CAPA[r.capa])}` + (r.info ? `<br>${esc(r.info)}` : '');
+      dibujar();
+      return;
+    }
     const p = piezas.find(q => q.id === c.id);
     if (p.tipo === 'hueco' || p.tipo === 'paso' || p.tipo === 'zona') { hitHueco = hitHueco || p; continue; }
     hit = p; break;
@@ -363,6 +397,7 @@ function secciones() {
 function capas() {
   const cuenta = {};
   for (const p of D.estados[estado].piezas) cuenta[p.capa] = (cuenta[p.capa] || 0) + 1;
+  for (const r of D.rutas) if (!r.punto) cuenta[r.capa] = (cuenta[r.capa] || 0) + 1;
   $('capas').innerHTML = Object.entries(NOMBRE_CAPA).map(([k, n]) =>
     `<label><input type="checkbox" data-c="${esc(k)}" ${visibles.has(k) ? 'checked' : ''}><span class="sw" style="background:${COL[k]}"></span>${esc(n)}<small>${cuenta[k] || 0}</small></label>`).join('');
 }
@@ -373,6 +408,16 @@ $('capas').addEventListener('change', e => {
 });
 
 function todo() { panelPesos(); secciones(); capas(); dibujar(); }
+
+const FILTROS = {
+  'Todo': Object.keys(NOMBRE_CAPA).filter(k => k !== 'exterior'),
+  'Solo electricidad': ['carroceria', 'electricidad', 'clima', 'exterior', 'cableado'],
+  'Solo fontanería': ['carroceria', 'agua', 'tuberias'],
+  'Solo muebles': ['carroceria', 'mobiliario', 'textil', 'ventanas'],
+};
+if (D.rutas.length) botones($('filtros'), Object.keys(FILTROS).map(k => [k, k]), 'Todo', k => {
+  visibles.clear(); FILTROS[k].forEach(c => visibles.add(c)); capas(); dibujar();
+});
 
 botones($('estados'), Object.entries(D.nombres_estado), estado, k => { estado = k; sel = null; mostrarInfo(null); todo(); });
 botones($('vistas'), Object.keys(VISTAS).map(k => [k, k]), vista, k => {
