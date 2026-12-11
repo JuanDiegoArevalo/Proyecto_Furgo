@@ -1,0 +1,109 @@
+# CAPAS 1-2 · Distribución en bloques, versión 0.1 (11/12/2026)
+# Formato de "caja": [x0, y0, z0, largo_x, ancho_y, alto_z] en mm, con el origen de furgo.yaml.
+# tipo:   solido  -> pieza maciza (se comprueba que no choque con nada)
+#         hueco   -> mueble que contiene cosas (cajón, armario, garaje bajo la cama)
+# estado: ambos | salon (cama recogida, sofás y mesa) | cama (extensión desplegada)
+# fuente: diseño  -> vuestro boceto de cama-salón
+#         propuesta -> colocación inicial mía, para discutir
+# masa en kg (estimada salvo que se indique). dentro_de: el mueble que la contiene.
+
+version: "0.1"
+
+piezas:
+  # ---------- Cama-salón (vuestro diseño) ----------
+  - {id: garaje_cama, nombre: Garaje bajo la cama fija, capa: mobiliario, tipo: hueco, fuente: diseño,
+     caja: [2160, 30, 0, 950, 1700, 870], masa: 25, estado: ambos}
+  - {id: tablero_cama, nombre: Cama fija (listones en peine), capa: mobiliario, tipo: solido, fuente: diseño,
+     caja: [2160, 30, 870, 950, 1700, 30], masa: 12, estado: ambos}
+  - {id: colchon_fijo, nombre: Colchón parte fija, capa: textil, tipo: solido, fuente: propuesta,
+     caja: [2160, 30, 900, 950, 1700, 120], masa: 12, estado: ambos}
+  - {id: extension_cama, nombre: Extensión de la cama (recogida), capa: mobiliario, tipo: solido, fuente: diseño,
+     caja: [2160, 30, 840, 950, 1700, 25], masa: 15, estado: salon, dentro_de: garaje_cama,
+     nota: En el diseño real los listones se intercalan con los de la cama fija}
+  - {id: extension_cama_abierta, nombre: Extensión de la cama (desplegada), capa: mobiliario, tipo: solido, fuente: diseño,
+     caja: [1210, 30, 870, 950, 1700, 30], masa: 15, estado: cama,
+     nota: Falta definir el apoyo delantero (los sofás solo llegan a X = 1510)}
+  - {id: colchon_extension, nombre: Colchón parte extensión, capa: textil, tipo: solido, fuente: propuesta,
+     caja: [1210, 30, 900, 950, 1700, 120], masa: 12, estado: cama}
+  - {id: colchon_extension_guardado, nombre: Colchón de la extensión (guardado), capa: textil, tipo: solido, fuente: propuesta,
+     caja: [2200, 1150, 560, 850, 450, 240], masa: 12, estado: salon, dentro_de: garaje_cama,
+     nota: Dónde se guarda en modo salón está pendiente}
+
+  - {id: sofa_izq_base, nombre: Sofá izquierdo (cajón), capa: mobiliario, tipo: hueco, fuente: diseño,
+     caja: [1510, 30, 0, 650, 500, 360], masa: 10, estado: ambos}
+  - {id: sofa_izq_asiento, nombre: Asiento sofá izquierdo, capa: textil, tipo: solido, fuente: diseño,
+     caja: [1510, 130, 360, 650, 400, 60], masa: 3, estado: ambos}
+  - {id: sofa_izq_respaldo, nombre: Respaldo sofá izquierdo (96°), capa: mobiliario, tipo: solido, fuente: diseño,
+     caja: [1510, 30, 360, 650, 100, 510], masa: 6, estado: ambos}
+  - {id: sofa_der_base, nombre: Sofá derecho (cajón), capa: mobiliario, tipo: hueco, fuente: diseño,
+     caja: [1510, 1230, 0, 650, 500, 360], masa: 10, estado: ambos}
+  - {id: sofa_der_asiento, nombre: Asiento sofá derecho, capa: textil, tipo: solido, fuente: diseño,
+     caja: [1510, 1230, 360, 650, 400, 60], masa: 3, estado: ambos}
+  - {id: sofa_der_respaldo, nombre: Respaldo sofá derecho (96°), capa: mobiliario, tipo: solido, fuente: diseño,
+     caja: [1510, 1630, 360, 650, 100, 510], masa: 6, estado: ambos}
+  - {id: mesa_fuera, nombre: Mesa (65 cm fuera, 30 cm bajo la cama), capa: mobiliario, tipo: solido, fuente: diseño,
+     caja: [1510, 630, 660, 950, 500, 20], masa: 6, estado: salon}
+  - {id: mesa_guardada, nombre: Mesa (guardada bajo la cama), capa: mobiliario, tipo: solido, fuente: diseño,
+     caja: [2160, 630, 660, 950, 500, 20], masa: 6, estado: cama, dentro_de: garaje_cama}
+
+  # ---------- Cocina en L (propuesta inicial, para discutir) ----------
+  - {id: cocina_lateral, nombre: Mueble cocina (pared conductor), capa: mobiliario, tipo: hueco, fuente: propuesta,
+     caja: [0, 30, 0, 1210, 600, 870], masa: 35, estado: ambos}
+  - {id: encimera_lateral, nombre: Encimera (pared conductor), capa: mobiliario, tipo: solido, fuente: propuesta,
+     caja: [0, 30, 870, 1210, 600, 30], masa: 15, estado: ambos}
+  - {id: cocina_mampara, nombre: Mueble cocina (mampara), capa: mobiliario, tipo: hueco, fuente: propuesta,
+     caja: [0, 630, 0, 500, 550, 870], masa: 15, estado: ambos}
+  - {id: encimera_mampara, nombre: Encimera (mampara), capa: mobiliario, tipo: solido, fuente: propuesta,
+     caja: [0, 630, 870, 500, 550, 30], masa: 7, estado: ambos}
+  - {id: armario_alto, nombre: Armario alto (pared conductor), capa: mobiliario, tipo: hueco, fuente: propuesta,
+     caja: [0, 150, 1450, 1210, 320, 300], masa: 15, estado: ambos}
+
+  # ---------- Agua ----------
+  - {id: fregadero, nombre: Fregadero con grifo, capa: agua, tipo: solido, fuente: propuesta,
+     caja: [100, 100, 720, 400, 400, 180], masa: 4, estado: ambos, dentro_de: encimera_lateral}
+  - {id: aguas_grises, nombre: Depósito de aguas grises (~25 l), capa: agua, tipo: solido, fuente: propuesta,
+     caja: [100, 80, 0, 400, 300, 250], masa: 3, estado: ambos, dentro_de: cocina_lateral,
+     nota: Masa en vacío; viajar con él vacío}
+  - {id: deposito_limpia, nombre: Depósito de agua limpia 80 l (lleno), capa: agua, tipo: solido, fuente: propuesta,
+     caja: [2180, 330, 20, 550, 800, 180], masa: 86, estado: ambos, dentro_de: garaje_cama,
+     nota: Bajo y plano, justo detrás del eje; cerca de la ducha de la puerta trasera}
+  - {id: bomba_agua, nombre: Bomba y filtro, capa: agua, tipo: solido, fuente: propuesta,
+     caja: [2180, 1140, 20, 200, 100, 120], masa: 2, estado: ambos, dentro_de: garaje_cama}
+
+  # ---------- Electricidad ----------
+  - {id: bateria, nombre: Batería LiFePO4 12 V 300 Ah, capa: electricidad, tipo: solido, fuente: propuesta,
+     caja: [1520, 1240, 0, 520, 270, 230], masa: 30, estado: ambos, dentro_de: sofa_der_base}
+  - {id: inversor, nombre: Inversor-cargador 3000 W, capa: electricidad, tipo: solido, fuente: propuesta,
+     caja: [2180, 1250, 100, 220, 260, 365], masa: 18, estado: ambos, dentro_de: garaje_cama}
+  - {id: cuadro, nombre: Cuadro (DC-DC, MPPT, fusibles, monitor), capa: electricidad, tipo: solido, fuente: propuesta,
+     caja: [2420, 1610, 330, 400, 120, 450], masa: 15, estado: ambos, dentro_de: garaje_cama}
+  - {id: nevera, nombre: Nevera de compresor ~50 l, capa: electricidad, tipo: solido, fuente: propuesta,
+     caja: [650, 40, 0, 450, 545, 525], masa: 18, estado: ambos, dentro_de: cocina_lateral}
+  - {id: horno, nombre: Horno-microondas multifunción, capa: electricidad, tipo: solido, fuente: propuesta,
+     caja: [50, 680, 900, 450, 450, 300], masa: 15, estado: ambos}
+  - {id: placa_solar_1, nombre: Placa solar 1 (~400 W), capa: exterior, tipo: solido, fuente: propuesta,
+     caja: [-560, 315, 2010, 1720, 1130, 40], masa: 22, estado: ambos,
+     nota: Sobre la cabina; depende de la superficie útil del techo (T1)}
+  - {id: placa_solar_2, nombre: Placa solar 2 (~400 W), capa: exterior, tipo: solido, fuente: propuesta,
+     caja: [1200, 315, 2010, 1720, 1130, 40], masa: 22, estado: ambos}
+
+  # ---------- Clima ----------
+  - {id: calefaccion, nombre: Calefacción diésel 2 kW, capa: clima, tipo: solido, fuente: diseño,
+     caja: [1520, 240, 20, 320, 130, 130], masa: 5, estado: ambos, dentro_de: sofa_izq_base,
+     nota: Vuestro boceto pone la toma de calefacción bajo el asiento; falta ver el hueco bajo el chasis (B5)}
+
+  # ---------- Ventanas (posición propuesta dentro de las zonas estampadas) ----------
+  - {id: ventana_conductor, nombre: Ventana abatible conductor, capa: ventanas, tipo: solido, fuente: propuesta,
+     caja: [1650, -20, 890, 1000, 20, 500], masa: 10, estado: ambos}
+  - {id: ventana_copiloto, nombre: Ventana abatible copiloto, capa: ventanas, tipo: solido, fuente: propuesta,
+     caja: [1650, 1760, 890, 1000, 20, 500], masa: 10, estado: ambos}
+  - {id: ventana_trasera_izq, nombre: Ventana corredera puerta trasera izq., capa: ventanas, tipo: solido, fuente: propuesta,
+     caja: [3110, 250, 1200, 20, 500, 450], masa: 6, estado: ambos}
+  - {id: ventana_trasera_der, nombre: Ventana corredera puerta trasera der., capa: ventanas, tipo: solido, fuente: propuesta,
+     caja: [3110, 1010, 1200, 20, 500, 450], masa: 6, estado: ambos}
+
+# Masas repartidas sin geometría propia: [x, y, z] del centro de gravedad
+masas_repartidas:
+  - {nombre: Aislamiento, paneles y suelo, masa: 90, cdg: [1555, 880, 900]}
+  - {nombre: Cableado y tuberías, masa: 15, cdg: [1600, 880, 400]}
+  - {nombre: Agua caliente (termo previsto), masa: 0, cdg: [300, 300, 300]}

@@ -1,0 +1,74 @@
+# CAPA 0 · Envolvente de la caja (todas las medidas en mm)
+# Origen (0,0,0): esquina entre la cara trasera de la mampara, la pared del conductor y el suelo de chapa.
+#   X: desde la mampara hacia las puertas traseras
+#   Y: desde la pared del conductor hacia la del copiloto
+#   Z: desde el suelo hacia el techo
+# Fuente: fotos con medidas del 11/12/2026. Lo marcado "estimado" está pendiente de medir.
+
+caja:
+  largo: 3110                 # a nivel de techo, igual en ambos lados
+  ancho_suelo: 1760           # 1,77 m en la mampara, 1,76 m en las puertas traseras
+  perfil:                     # ancho chapa a chapa según la altura (sección transversal)
+    - {z: 0, ancho: 1760}
+    - {z: 1000, ancho: 1790}
+    - {z: 1600, ancho: 1650}
+    - {z: 1950, ancho: 1380}
+  alto: 1950                  # 1,95 m en laterales y detrás; 1,98 m en el centro de la mampara
+  panelado_por_lado: 30       # 1,76 m -> ~1,70 m útiles tras aislar y panelar
+
+ejes:
+  trasero_x: 2170             # estimado: centro del paso de rueda (a ~0,94 m de las puertas)
+  batalla: 3665               # ficha técnica (M.1)
+
+masas_ficha:                  # ficha técnica, en kg
+  mma: 3500
+  orden_marcha: 2186          # incluye conductor (75 kg) y depósito al 90 %
+  max_eje_delantero: 1650
+  max_eje_trasero: 2250
+  vacio_eje_delantero: null   # rellenar tras el pesaje (W2)
+  vacio_eje_trasero: null     # rellenar tras el pesaje (W3)
+
+personas:
+  viajan: 3                   # incluido el conductor
+  masa_media: 75
+  equipaje: 100               # ropa, comida, sillas, etc.
+
+# Obstáculos fijos de la carrocería: [x0, y0, z0, largo_x, ancho_y, alto_z]
+obstaculos:
+  - id: paso_rueda_conductor
+    nombre: Paso de rueda (conductor)
+    caja: [1700, 0, 0, 940, 220, 315]
+  - id: paso_rueda_copiloto
+    nombre: Paso de rueda (copiloto)
+    caja: [1700, 1540, 0, 940, 220, 315]
+
+# Zonas que deben quedar libres (paso de puertas)
+zonas_paso:
+  - id: paso_corredera
+    nombre: Paso de la puerta corredera
+    caja: [0, 1460, 0, 1300, 300, 1970]   # X final estimada (~1,30 m): pendiente de medir
+    nota: Falta medir dónde termina el hueco de la corredera
+# Las puertas traseras no son zona de paso en este diseño: abren al garaje bajo la cama.
+
+# Zonas estampadas donde puede ir una ventana (posición en X aproximada, sacada de las fotos)
+zonas_ventana:
+  - id: v_conductor_delante
+    nombre: Zona de ventana conductor (delante) 1,28 x 0,635 m
+    pared: conductor
+    x: [100, 1380]
+    z: [760, 1395]
+  - id: v_conductor_detras
+    nombre: Zona de ventana conductor (detrás) 1,38 x 0,63 m
+    pared: conductor
+    x: [1620, 3000]
+    z: [760, 1390]
+  - id: v_copiloto_corredera
+    nombre: Zona de ventana en la corredera 1,21 x 0,645 m
+    pared: copiloto
+    x: [80, 1290]
+    z: [760, 1405]
+  - id: v_copiloto_fijo
+    nombre: Zona de ventana copiloto (panel fijo) 1,37 x 0,635 m
+    pared: copiloto
+    x: [1620, 2990]
+    z: [760, 1395]

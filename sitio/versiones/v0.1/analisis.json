@@ -1,0 +1,490 @@
+{
+  "salon": {
+    "avisos": [],
+    "pesos": {
+      "masa_conversion": 584,
+      "cdg": [
+        1717,
+        840,
+        691
+      ],
+      "carga_eje_delantero": 72,
+      "carga_eje_trasero": 512,
+      "carga_util_disponible": 1314,
+      "pasajeros_y_equipaje": 250,
+      "margen": 480,
+      "desvio_lateral_mm": -40,
+      "elementos": [
+        [
+          "Aislamiento",
+          90
+        ],
+        [
+          "Depósito de agua limpia 80 l (lleno)",
+          86.0
+        ],
+        [
+          "Mueble cocina (pared conductor)",
+          35.0
+        ],
+        [
+          "Batería LiFePO4 12 V 300 Ah",
+          30.0
+        ],
+        [
+          "Garaje bajo la cama fija",
+          25.0
+        ],
+        [
+          "Placa solar 1 (~400 W)",
+          22.0
+        ],
+        [
+          "Placa solar 2 (~400 W)",
+          22.0
+        ],
+        [
+          "Inversor-cargador 3000 W",
+          18.0
+        ],
+        [
+          "Nevera de compresor ~50 l",
+          18.0
+        ],
+        [
+          "Extensión de la cama (recogida)",
+          15.0
+        ],
+        [
+          "Encimera (pared conductor)",
+          15.0
+        ],
+        [
+          "Mueble cocina (mampara)",
+          15.0
+        ],
+        [
+          "Armario alto (pared conductor)",
+          15.0
+        ],
+        [
+          "Cuadro (DC-DC",
+          15.0
+        ],
+        [
+          "Horno-microondas multifunción",
+          15.0
+        ],
+        [
+          "Cableado y tuberías",
+          15
+        ],
+        [
+          "Cama fija (listones en peine)",
+          12.0
+        ],
+        [
+          "Colchón parte fija",
+          12.0
+        ],
+        [
+          "Colchón de la extensión (guardado)",
+          12.0
+        ],
+        [
+          "Sofá izquierdo (cajón)",
+          10.0
+        ],
+        [
+          "Sofá derecho (cajón)",
+          10.0
+        ],
+        [
+          "Ventana abatible conductor",
+          10.0
+        ],
+        [
+          "Ventana abatible copiloto",
+          10.0
+        ],
+        [
+          "Encimera (mampara)",
+          7.0
+        ],
+        [
+          "Respaldo sofá izquierdo (96°)",
+          6.0
+        ],
+        [
+          "Respaldo sofá derecho (96°)",
+          6.0
+        ],
+        [
+          "Mesa (65 cm fuera",
+          6.0
+        ],
+        [
+          "Ventana corredera puerta trasera izq.",
+          6.0
+        ],
+        [
+          "Ventana corredera puerta trasera der.",
+          6.0
+        ],
+        [
+          "Calefacción diésel 2 kW",
+          5.0
+        ],
+        [
+          "Fregadero con grifo",
+          4.0
+        ],
+        [
+          "Asiento sofá izquierdo",
+          3.0
+        ],
+        [
+          "Asiento sofá derecho",
+          3.0
+        ],
+        [
+          "Depósito de aguas grises (~25 l)",
+          3.0
+        ],
+        [
+          "Bomba y filtro",
+          2.0
+        ]
+      ]
+    },
+    "espacios": [
+      {
+        "mueble": "Garaje bajo la cama fija",
+        "bruto_l": 1405,
+        "libre_l": 1091,
+        "contiene": [
+          "Extensión de la cama (recogida)",
+          "Colchón de la extensión (guardado)",
+          "Depósito de agua limpia 80 l (lleno)",
+          "Bomba y filtro",
+          "Inversor-cargador 3000 W",
+          "Cuadro (DC-DC"
+        ]
+      },
+      {
+        "mueble": "Sofá izquierdo (cajón)",
+        "bruto_l": 117,
+        "libre_l": 84,
+        "contiene": [
+          "Calefacción diésel 2 kW"
+        ]
+      },
+      {
+        "mueble": "Sofá derecho (cajón)",
+        "bruto_l": 117,
+        "libre_l": 57,
+        "contiene": [
+          "Batería LiFePO4 12 V 300 Ah"
+        ]
+      },
+      {
+        "mueble": "Mueble cocina (pared conductor)",
+        "bruto_l": 632,
+        "libre_l": 473,
+        "contiene": [
+          "Depósito de aguas grises (~25 l)",
+          "Nevera de compresor ~50 l"
+        ]
+      },
+      {
+        "mueble": "Mueble cocina (mampara)",
+        "bruto_l": 239,
+        "libre_l": 239,
+        "contiene": []
+      },
+      {
+        "mueble": "Armario alto (pared conductor)",
+        "bruto_l": 116,
+        "libre_l": 116,
+        "contiene": []
+      }
+    ],
+    "medidas": [
+      [
+        "Pasillo entre sofás",
+        "700 mm"
+      ],
+      [
+        "Cama",
+        "950 × 1700 mm"
+      ],
+      [
+        "Altura libre sentado en la cama",
+        "930 mm"
+      ],
+      [
+        "Frente de cocina (pared conductor)",
+        "1210 mm"
+      ],
+      [
+        "Distancia batería–inversor (centros)",
+        "0.54 m"
+      ],
+      [
+        "Depósito a puertas traseras (ducha)",
+        "0.66 m"
+      ]
+    ]
+  },
+  "cama": {
+    "avisos": [
+      {
+        "tipo": "choque",
+        "a": "Paso de la puerta corredera",
+        "b": "Extensión de la cama (desplegada)",
+        "litros": 0.7,
+        "texto": "Paso de la puerta corredera y Extensión de la cama (desplegada): invade una zona de paso (0.7 l de solape)"
+      },
+      {
+        "tipo": "choque",
+        "a": "Paso de la puerta corredera",
+        "b": "Colchón parte extensión",
+        "litros": 2.9,
+        "texto": "Paso de la puerta corredera y Colchón parte extensión: invade una zona de paso (2.9 l de solape)"
+      }
+    ],
+    "pesos": {
+      "masa_conversion": 584,
+      "cdg": [
+        1680,
+        830,
+        698
+      ],
+      "carga_eje_delantero": 78,
+      "carga_eje_trasero": 506,
+      "carga_util_disponible": 1314,
+      "pasajeros_y_equipaje": 250,
+      "margen": 480,
+      "desvio_lateral_mm": -50,
+      "elementos": [
+        [
+          "Aislamiento",
+          90
+        ],
+        [
+          "Depósito de agua limpia 80 l (lleno)",
+          86.0
+        ],
+        [
+          "Mueble cocina (pared conductor)",
+          35.0
+        ],
+        [
+          "Batería LiFePO4 12 V 300 Ah",
+          30.0
+        ],
+        [
+          "Garaje bajo la cama fija",
+          25.0
+        ],
+        [
+          "Placa solar 1 (~400 W)",
+          22.0
+        ],
+        [
+          "Placa solar 2 (~400 W)",
+          22.0
+        ],
+        [
+          "Inversor-cargador 3000 W",
+          18.0
+        ],
+        [
+          "Nevera de compresor ~50 l",
+          18.0
+        ],
+        [
+          "Extensión de la cama (desplegada)",
+          15.0
+        ],
+        [
+          "Encimera (pared conductor)",
+          15.0
+        ],
+        [
+          "Mueble cocina (mampara)",
+          15.0
+        ],
+        [
+          "Armario alto (pared conductor)",
+          15.0
+        ],
+        [
+          "Cuadro (DC-DC",
+          15.0
+        ],
+        [
+          "Horno-microondas multifunción",
+          15.0
+        ],
+        [
+          "Cableado y tuberías",
+          15
+        ],
+        [
+          "Cama fija (listones en peine)",
+          12.0
+        ],
+        [
+          "Colchón parte fija",
+          12.0
+        ],
+        [
+          "Colchón parte extensión",
+          12.0
+        ],
+        [
+          "Sofá izquierdo (cajón)",
+          10.0
+        ],
+        [
+          "Sofá derecho (cajón)",
+          10.0
+        ],
+        [
+          "Ventana abatible conductor",
+          10.0
+        ],
+        [
+          "Ventana abatible copiloto",
+          10.0
+        ],
+        [
+          "Encimera (mampara)",
+          7.0
+        ],
+        [
+          "Respaldo sofá izquierdo (96°)",
+          6.0
+        ],
+        [
+          "Respaldo sofá derecho (96°)",
+          6.0
+        ],
+        [
+          "Mesa (guardada bajo la cama)",
+          6.0
+        ],
+        [
+          "Ventana corredera puerta trasera izq.",
+          6.0
+        ],
+        [
+          "Ventana corredera puerta trasera der.",
+          6.0
+        ],
+        [
+          "Calefacción diésel 2 kW",
+          5.0
+        ],
+        [
+          "Fregadero con grifo",
+          4.0
+        ],
+        [
+          "Asiento sofá izquierdo",
+          3.0
+        ],
+        [
+          "Asiento sofá derecho",
+          3.0
+        ],
+        [
+          "Depósito de aguas grises (~25 l)",
+          3.0
+        ],
+        [
+          "Bomba y filtro",
+          2.0
+        ]
+      ]
+    },
+    "espacios": [
+      {
+        "mueble": "Garaje bajo la cama fija",
+        "bruto_l": 1405,
+        "libre_l": 1214,
+        "contiene": [
+          "Mesa (guardada bajo la cama)",
+          "Depósito de agua limpia 80 l (lleno)",
+          "Bomba y filtro",
+          "Inversor-cargador 3000 W",
+          "Cuadro (DC-DC"
+        ]
+      },
+      {
+        "mueble": "Sofá izquierdo (cajón)",
+        "bruto_l": 117,
+        "libre_l": 84,
+        "contiene": [
+          "Calefacción diésel 2 kW"
+        ]
+      },
+      {
+        "mueble": "Sofá derecho (cajón)",
+        "bruto_l": 117,
+        "libre_l": 57,
+        "contiene": [
+          "Batería LiFePO4 12 V 300 Ah"
+        ]
+      },
+      {
+        "mueble": "Mueble cocina (pared conductor)",
+        "bruto_l": 632,
+        "libre_l": 473,
+        "contiene": [
+          "Depósito de aguas grises (~25 l)",
+          "Nevera de compresor ~50 l"
+        ]
+      },
+      {
+        "mueble": "Mueble cocina (mampara)",
+        "bruto_l": 239,
+        "libre_l": 239,
+        "contiene": []
+      },
+      {
+        "mueble": "Armario alto (pared conductor)",
+        "bruto_l": 116,
+        "libre_l": 116,
+        "contiene": []
+      }
+    ],
+    "medidas": [
+      [
+        "Pasillo entre sofás",
+        "700 mm"
+      ],
+      [
+        "Cama",
+        "1900 × 1700 mm"
+      ],
+      [
+        "Altura libre sentado en la cama",
+        "930 mm"
+      ],
+      [
+        "Frente de cocina (pared conductor)",
+        "1210 mm"
+      ],
+      [
+        "Distancia batería–inversor (centros)",
+        "0.54 m"
+      ],
+      [
+        "Depósito a puertas traseras (ducha)",
+        "0.66 m"
+      ]
+    ]
+  }
+}

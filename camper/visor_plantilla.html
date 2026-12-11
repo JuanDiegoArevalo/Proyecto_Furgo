@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crafter camper · maqueta 3D</title>
+<meta name="claude:search" content="Maqueta 3D interactiva de la camperización de una furgoneta VW Crafter: muestra la caja medida, los pasos de rueda, la cama-salón, la cocina en L y la colocación de depósitos, batería y calefacción. Se gira con el ratón o el dedo, se cambia entre modo salón y modo cama, se ocultan capas y se consultan pesos por eje, choques y espacio útil. Es un configurador o visor de distribución de autocaravana camper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346b;--ink:#eef1fb;--quiet:#a9b3d6;--acc:#f7e463;--warn:#e8452c;--ok:#4fc1c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:24px;margin-bottom:12px}
+button,label{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#0b1433;border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:28px 0 12px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+header p{margin:8px 0 0;color:var(--quiet);max-width:70ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:#081029;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:min(62vh,620px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--quiet);pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.side{display:grid;gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h3{margin:0 0 10px;font-size:15px;font-family:"Red Hat Display",sans-serif}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fig b{display:block;font:800 28px/1 "Red Hat Display",sans-serif}
+.fig span{font-size:13px;color:var(--quiet)}
+.fig.key b{color:var(--acc)}
+.layers{display:grid;gap:4px}
+.layers label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
+.layers input{width:20px;height:20px;accent-color:var(--acc)}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.layers small{margin-left:auto;color:var(--quiet)}
+#info{font-size:14px;color:var(--quiet)}
+#info strong{color:var(--ink);font-size:16px;display:block}
+</style>
+<header class="wrap">
+  <h1>Crafter camper · maqueta 3D</h1>
+  <p id="sub">Distribución v0.1 sobre las medidas reales de la caja. Arrastra para girar, rueda o pellizco para acercar, mayúsculas + arrastrar para desplazar. Pulsa una pieza para ver sus datos.</p>
+</header>
+<main class="wrap">
+  <section class="stage">
+    <div>
+      <div class="view">
+        <canvas id="cv" aria-label="Maqueta 3D de la distribución interior de la furgoneta"></canvas>
+        <div class="hint" id="hint"></div>
+      </div>
+      <div class="bar" id="estados"></div>
+      <div class="bar" id="vistas"></div>
+    </div>
+    <aside class="side">
+      <div class="box">
+        <h3>Pesos de la conversión</h3>
+        <div class="figs" id="figs"></div>
+      </div>
+      <div class="box">
+        <h3>Capas</h3>
+        <div class="layers" id="capas"></div>
+      </div>
+      <div class="box" id="info" aria-live="polite">Pulsa una pieza en la maqueta.</div>
+    </aside>
+  </section>
+
+<style>
+section.more{padding:40px 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+ul.warn{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.warn li{background:var(--panel);border-left:4px solid var(--warn);border-radius:6px;padding:10px 12px;font-size:15px}
+ul.warn li.okk{border-left-color:var(--ok)}
+.rows{display:grid;gap:10px}
+.row .lbl{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.row .lbl span:last-child{color:var(--quiet)}
+.track{height:12px;background:#081029;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--quiet);font-weight:500}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{padding:40px 0 48px;color:var(--quiet);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--quiet)}.stack td:empty{display:none}}
+</style>
+  <section class="more">
+    <div class="cols">
+      <div>
+        <h2>Avisos del modelo</h2>
+        <ul class="warn" id="avisos"></ul>
+      </div>
+      <div>
+        <h2>Medidas clave</h2>
+        <table><tbody id="medidas"></tbody></table>
+      </div>
+    </div>
+  </section>
+  <section class="more">
+    <div class="cols">
+      <div>
+        <h2>Espacio libre en los muebles</h2>
+        <div class="rows" id="espacios"></div>
+      </div>
+      <div>
+        <h2>Lo que más pesa</h2>
+        <div class="rows" id="masas"></div>
+      </div>
+    </div>
+  </section>
+  <section class="more">
+    <h2>Todas las piezas</h2>
+    <table class="stack"><thead><tr><th>Pieza</th><th>Capa</th><th>Medidas (mm)</th><th>Masa (kg)</th><th>Origen</th><th>Nota</th></tr></thead><tbody id="piezas"></tbody></table>
+  </section>
+</main>
+<footer class="wrap" id="pie"></footer>
+
+<script type="application/json" id="datos">/*__DATOS__*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('datos').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL = D.colores;
+const NOMBRE_CAPA = D.nombres_capa;
+const FACES = [[0,2,6,4,[-1,0,0]],[1,5,7,3,[1,0,0]],[0,4,5,1,[0,-1,0]],[2,3,7,6,[0,1,0]],[0,1,3,2,[0,0,-1]],[4,6,7,5,[0,0,1]]];
+
+let estado = 'salon', sel = null;
+const visibles = new Set(Object.keys(NOMBRE_CAPA).filter(k => k !== 'exterior'));
+const cam = {yaw: 0.75, pitch: 0.5, dist: 4700, ortho: false, scale: 0.18, tx: D.caja.largo / 2, ty: D.caja.ancho / 2, tz: 700};
+const VISTAS = {
+  '3D': {yaw: 0.75, pitch: 0.5, ortho: false},
+  'Planta': {yaw: -Math.PI / 2, pitch: 1.5703, ortho: true},
+  'Lateral': {yaw: -Math.PI / 2, pitch: 0, ortho: true},
+  'Desde atrás': {yaw: 0, pitch: 0, ortho: true},
+};
+let vista = '3D';
+
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0;
+
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+
+function camara() {
+  const t = [cam.tx, cam.ty, cam.tz];
+  const p = Math.min(cam.pitch, 1.5703);
+  const o = [Math.cos(p) * Math.cos(cam.yaw), Math.cos(p) * Math.sin(cam.yaw), Math.sin(p)];
+  const pos = [t[0] + o[0] * cam.dist, t[1] + o[1] * cam.dist, t[2] + o[2] * cam.dist];
+  const f = norm(sub(t, pos));
+  const r = norm(cross(f, [0, 0, 1]));
+  const u = cross(r, f);
+  return {pos, f, r, u};
+}
+
+function proyectar(C, p) {
+  const v = sub(p, C.pos);
+  const xc = dot(v, C.r), yc = dot(v, C.u), zc = dot(v, C.f);
+  if (cam.ortho) {
+    const s = cam.scale * Math.min(W, H * 1.6) / 600;
+    return [W / 2 + xc * s, H / 2 - yc * s, zc];
+  }
+  if (zc < 50) return null;
+  const fo = H * 1.15;
+  return [W / 2 + fo * xc / zc, H / 2 - fo * yc / zc, zc];
+}
+
+function esquinas(l) {
+  const out = [];
+  for (let i = 0; i < 8; i++) out.push([l[0][i & 1], l[1][(i >> 1) & 1], l[2][(i >> 2) & 1]]);
+  return out;
+}
+
+function rgba(hex, a, k = 1) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+  return `rgba(${Math.min(r,255)},${Math.min(g,255)},${Math.min(b,255)},${a})`;
+}
+
+let caras = [];
+function dibujar() {
+  if (!W) return;
+  const C = camara();
+  const luz = norm([0.4, -0.5, 0.8]);
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const items = [];
+  const E = D.estados[estado];
+
+  // Carrocería: perfil en ambos extremos + aristas a lo largo
+  if (visibles.has('carroceria')) {
+    const L = D.caja.largo, c = D.caja.ancho / 2;
+    const perf = D.caja.perfil;
+    const pts = perf.map(q => [c - q.ancho / 2, q.z]).concat(perf.slice().reverse().map(q => [c + q.ancho / 2, q.z]));
+    const seg = (a, b, w, color) => {
+      const pa = proyectar(C, a), pb = proyectar(C, b);
+      if (pa && pb) items.push({z: (pa[2] + pb[2]) / 2 + 1, kind: 'line', a: pa, b: pb, w, color});
+    };
+    for (const x of [0, L]) for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      seg([x, p[0], p[1]], [x, q[0], q[1]], 1.2, 'rgba(169,179,214,.55)');
+    }
+    for (const p of pts) seg([0, p[0], p[1]], [L, p[0], p[1]], 1, 'rgba(169,179,214,.35)');
+    const suelo = [[0, 0, 0], [L, 0, 0], [L, D.caja.ancho, 0], [0, D.caja.ancho, 0]].map(p => proyectar(C, p));
+    if (suelo.every(Boolean)) items.push({z: Infinity, kind: 'poly', pts: suelo, fill: 'rgba(38,52,107,.55)', stroke: 'rgba(169,179,214,.4)'});
+    const e0 = proyectar(C, [D.caja.eje_trasero, -60, 0]), e1 = proyectar(C, [D.caja.eje_trasero, D.caja.ancho + 60, 0]);
+    if (e0 && e1) items.push({z: Math.max(e0[2], e1[2]) + 2, kind: 'line', a: e0, b: e1, w: 2, color: 'rgba(232,69,44,.9)', dash: [6, 5], label: 'eje trasero'});
+  }
+
+  for (const p of E.piezas) {
+    if (!visibles.has(p.capa)) continue;
+    const cs = esquinas(p.lim).map(q => proyectar(C, q));
+    if (cs.some(q => !q)) continue;
+    const base = COL[p.capa] || '#999999';
+    for (const [a, b, c2, d, n] of FACES) {
+      const centro = esquinas(p.lim);
+      const mid = [0, 1, 2].map(k => (centro[a][k] + centro[c2][k]) / 2);
+      const haciaCam = cam.ortho ? dot(n, C.f) < 0 : dot(n, sub(C.pos, mid)) > 0;
+      const solida = p.tipo === 'solido' || p.tipo === 'obstaculo';
+      if (solida && !haciaCam) continue;
+      const pts = [cs[a], cs[b], cs[c2], cs[d]];
+      const z = (pts[0][2] + pts[1][2] + pts[2][2] + pts[3][2]) / 4;
+      const k = 0.6 + 0.45 * Math.max(0, dot(n, luz));
+      let fill, stroke, dash = null, w = 1;
+      const marcada = sel === p.id;
+      if (p.tipo === 'solido') { fill = rgba(base, 0.94, k); stroke = 'rgba(11,20,51,.6)'; }
+      else if (p.tipo === 'obstaculo') { fill = rgba(base, 0.7, k); stroke = 'rgba(11,20,51,.7)'; }
+      else if (p.tipo === 'hueco') { fill = rgba(base, 0.10, k); stroke = rgba(base, 0.75); }
+      else if (p.tipo === 'paso') { fill = 'rgba(79,193,198,.06)'; stroke = 'rgba(79,193,198,.8)'; dash = [5, 4]; }
+      else { fill = rgba(base, 0.12); stroke = rgba(base, 0.8); dash = [2, 3]; }
+      if (marcada) { stroke = '#f7e463'; w = 2.5; }
+      items.push({z, kind: 'poly', pts, fill, stroke, dash, w, id: p.id});
+    }
+  }
+
+  items.sort((a, b) => b.z - a.z);
+  caras = [];
+  for (const it of items) {
+    ctx.setLineDash(it.dash || []);
+    if (it.kind === 'line') {
+      ctx.strokeStyle = it.color; ctx.lineWidth = it.w;
+      ctx.beginPath(); ctx.moveTo(it.a[0], it.a[1]); ctx.lineTo(it.b[0], it.b[1]); ctx.stroke();
+      if (it.label) { ctx.setLineDash([]); ctx.fillStyle = 'rgba(232,69,44,.95)'; ctx.font = '600 12px "Red Hat Text",sans-serif'; ctx.fillText(it.label, it.b[0] + 6, it.b[1] + 4); }
+      continue;
+    }
+    ctx.beginPath();
+    it.pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+    ctx.closePath();
+    ctx.fillStyle = it.fill; ctx.fill();
+    ctx.strokeStyle = it.stroke; ctx.lineWidth = it.w || 1; ctx.stroke();
+    if (it.id) caras.push(it);
+  }
+  ctx.setLineDash([]);
+
+  // Centro de gravedad de la conversión
+  const g = proyectar(C, E.analisis.pesos.cdg);
+  if (g) {
+    ctx.strokeStyle = '#e8452c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(g[0], g[1], 9, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(g[0] - 13, g[1]); ctx.lineTo(g[0] + 13, g[1]); ctx.moveTo(g[0], g[1] - 13); ctx.lineTo(g[0], g[1] + 13); ctx.stroke();
+    ctx.fillStyle = '#ffb4a6'; ctx.font = '600 12px "Red Hat Text",sans-serif'; ctx.fillText('centro de gravedad', g[0] + 14, g[1] - 10);
+  }
+
+  // Etiquetas de las piezas principales
+  ctx.font = '600 12px "Red Hat Text",sans-serif';
+  ctx.textAlign = 'center';
+  for (const p of E.piezas) {
+    if (!p.etiqueta || !visibles.has(p.capa)) continue;
+    const top = [(p.lim[0][0] + p.lim[0][1]) / 2, (p.lim[1][0] + p.lim[1][1]) / 2, p.lim[2][1]];
+    const q = proyectar(C, top);
+    if (!q) continue;
+    const tw = ctx.measureText(p.etiqueta).width + 10;
+    ctx.fillStyle = 'rgba(8,16,41,.78)';
+    ctx.fillRect(q[0] - tw / 2, q[1] - 17, tw, 18);
+    ctx.fillStyle = '#eef1fb';
+    ctx.fillText(p.etiqueta, q[0], q[1] - 4);
+  }
+  ctx.textAlign = 'start';
+  $('hint').textContent = `${D.nombres_estado[estado]} · vista ${vista.toLowerCase()}`;
+}
+
+function enPoligono(x, y, pts) {
+  let dentro = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+
+function elegir(x, y) {
+  const piezas = D.estados[estado].piezas;
+  let hit = null, hitHueco = null;
+  for (let i = caras.length - 1; i >= 0; i--) {
+    const c = caras[i];
+    if (!enPoligono(x, y, c.pts)) continue;
+    const p = piezas.find(q => q.id === c.id);
+    if (p.tipo === 'hueco' || p.tipo === 'paso' || p.tipo === 'zona') { hitHueco = hitHueco || p; continue; }
+    hit = p; break;
+  }
+  const p = hit || hitHueco;
+  sel = p ? p.id : null;
+  mostrarInfo(p);
+  dibujar();
+}
+
+function medidas(l) { return `${l[0][1] - l[0][0]} × ${l[1][1] - l[1][0]} × ${l[2][1] - l[2][0]}`; }
+
+function mostrarInfo(p) {
+  if (!p) { $('info').textContent = 'Pulsa una pieza en la maqueta.'; return; }
+  $('info').innerHTML = `<strong>${esc(p.nombre)}</strong>${esc(NOMBRE_CAPA[p.capa])} · ${esc(p.fuente)}<br>` +
+    `Medidas: ${esc(medidas(p.lim))} mm<br>Posición: X ${p.lim[0][0]}–${p.lim[0][1]}, Y ${p.lim[1][0]}–${p.lim[1][1]}, Z ${p.lim[2][0]}–${p.lim[2][1]}` +
+    (p.masa ? `<br>Masa: ${p.masa} kg` : '') + (p.nota ? `<br><em>${esc(p.nota)}</em>` : '');
+}
+
+function botones(cont, opciones, actual, alPulsar) {
+  cont.innerHTML = opciones.map(([k, t]) => `<button type="button" data-k="${esc(k)}" aria-pressed="${k === actual}">${esc(t)}</button>`).join('');
+  cont.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cont.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    alPulsar(b.dataset.k);
+  };
+}
+
+function panelPesos() {
+  const pe = D.estados[estado].analisis.pesos;
+  const f = [
+    ['key', `${pe.margen} kg`, 'margen de carga útil'],
+    ['', `${pe.masa_conversion} kg`, 'masa de la conversión'],
+    ['', `+${pe.carga_eje_delantero} kg`, 'eje delantero'],
+    ['', `+${pe.carga_eje_trasero} kg`, 'eje trasero'],
+  ];
+  $('figs').innerHTML = f.map(([c, b, s]) => `<div class="fig ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+function secciones() {
+  const A = D.estados[estado].analisis;
+  const avisos = A.avisos;
+  $('avisos').innerHTML = avisos.length ? avisos.map(a => `<li>${esc(a.texto)}</li>`).join('') : '<li class="okk">Sin choques ni piezas fuera de la caja.</li>';
+  $('medidas').innerHTML = A.medidas.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('');
+  $('espacios').innerHTML = A.espacios.map(s => {
+    const pct = s.bruto_l ? Math.round(100 * s.libre_l / s.bruto_l) : 0;
+    return `<div class="row"><div class="lbl"><span>${esc(s.mueble)}</span><span>${s.libre_l} l libres de ${s.bruto_l} l</span></div><div class="track"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+  const el = A.pesos.elementos.slice(0, 8), max = el[0][1];
+  $('masas').innerHTML = el.map(([n, m]) => `<div class="row"><div class="lbl"><span>${esc(n)}</span><span>${m} kg</span></div><div class="track"><i style="width:${Math.round(100 * m / max)}%;background:var(--acc)"></i></div></div>`).join('');
+  $('piezas').innerHTML = D.estados[estado].piezas.filter(p => p.masa || p.tipo === 'obstaculo' || p.tipo === 'paso').map(p =>
+    `<tr><td>${esc(p.nombre)}</td><td>${esc(NOMBRE_CAPA[p.capa])}</td><td>${esc(medidas(p.lim))}</td><td class="n">${p.masa || ''}</td><td>${esc(p.fuente)}</td><td>${esc(p.nota)}</td></tr>`).join('');
+}
+
+function capas() {
+  const cuenta = {};
+  for (const p of D.estados[estado].piezas) cuenta[p.capa] = (cuenta[p.capa] || 0) + 1;
+  $('capas').innerHTML = Object.entries(NOMBRE_CAPA).map(([k, n]) =>
+    `<label><input type="checkbox" data-c="${esc(k)}" ${visibles.has(k) ? 'checked' : ''}><span class="sw" style="background:${COL[k]}"></span>${esc(n)}<small>${cuenta[k] || 0}</small></label>`).join('');
+}
+$('capas').addEventListener('change', e => {
+  const c = e.target.dataset.c; if (!c) return;
+  e.target.checked ? visibles.add(c) : visibles.delete(c);
+  dibujar();
+});
+
+function todo() { panelPesos(); secciones(); capas(); dibujar(); }
+
+botones($('estados'), Object.entries(D.nombres_estado), estado, k => { estado = k; sel = null; mostrarInfo(null); todo(); });
+botones($('vistas'), Object.keys(VISTAS).map(k => [k, k]), vista, k => {
+  vista = k; Object.assign(cam, VISTAS[k]);
+  cam.tx = D.caja.largo / 2; cam.ty = D.caja.ancho / 2; cam.tz = cam.ortho && k !== 'Planta' ? 950 : 800;
+  cam.scale = k === 'Desde atrás' ? 0.27 : 0.17; cam.dist = 4700;
+  dibujar();
+});
+
+// Interacción: arrastrar gira, mayúsculas o dos dedos desplazan, rueda o pellizco acercan
+const ptrs = new Map();
+let mov = 0, distPinch = 0;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); mov = 0; });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const [px, py] = ptrs.get(e.pointerId);
+  const dx = e.clientX - px, dy = e.clientY - py;
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  mov += Math.abs(dx) + Math.abs(dy);
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (distPinch) zoom(distPinch / d);
+    distPinch = d;
+    return;
+  }
+  if (e.shiftKey || e.buttons === 2) {
+    const C = camara(), k = cam.ortho ? 1 / (cam.scale * Math.min(W, H * 1.6) / 600) : cam.dist / (H * 1.15);
+    for (let i = 0; i < 3; i++) { const v = -dx * k * C.r[i] + dy * k * C.u[i]; cam[['tx', 'ty', 'tz'][i]] += v; }
+  } else {
+    cam.yaw -= dx * 0.008;
+    cam.pitch = Math.max(-0.3, Math.min(1.5703, cam.pitch + dy * 0.008));
+    if (vista !== '3D') { vista = '3D'; $('vistas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === '3D')); }
+  }
+  dibujar();
+});
+const soltar = e => {
+  if (ptrs.size === 1 && mov < 6) { const r = cv.getBoundingClientRect(); elegir(e.clientX - r.left, e.clientY - r.top); }
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) distPinch = 0;
+};
+cv.addEventListener('pointerup', soltar);
+cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); distPinch = 0; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+function zoom(f) {
+  if (cam.ortho) cam.scale = Math.max(0.05, Math.min(2, cam.scale / f));
+  else cam.dist = Math.max(1500, Math.min(20000, cam.dist * f));
+  dibujar();
+}
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
+
+const ro = new ResizeObserver(() => {
+  const r = cv.getBoundingClientRect();
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * devicePixelRatio); cv.height = Math.round(H * devicePixelRatio);
+  dibujar();
+});
+ro.observe(cv);
+
+$('sub').textContent = `Distribución v${D.version} sobre las medidas reales de la caja (${D.caja.largo} × ${D.caja.ancho} mm, ${D.caja.alto} mm de alto). Arrastra para girar, rueda o pellizco para acercar, mayúsculas + arrastrar para desplazar. Pulsa una pieza para ver sus datos.`;
+$('pie').textContent = `Generado por camper3d (build.py) el ${D.generado}. Masas estimadas salvo la ficha técnica; las posiciones marcadas como propuesta son un punto de partida para discutir.`;
+todo();
+}
+</script>
+</body>
+</html>
